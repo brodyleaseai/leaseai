@@ -5,11 +5,11 @@
 **Location:** Vancouver, BC  
 **Visual source of truth:** Approved homepage draft for **layout and copy only**. Do not use the glass-tower photograph. V1 uses navy fields, type, and the lockup.  
 **Status:** Version 1.1 — cleanup pass (December 2026). Ready to start in Webflow.  
-**Primary domain:** TBD (`PRIMARY_DOMAIN`)  
+**Primary domain:** `veriterm.ca` (purchased; do not point DNS at Webflow until Session 4)  
 **Application URL:** TBD (`APP_URL`) — hide Sign In until this is set  
-**Demo inbox:** TBD (`DEMO_INBOX`) — use Brody’s working email until `hello@PRIMARY_DOMAIN` exists  
+**Demo inbox:** intended `hello@veriterm.ca` once mail exists; until then use Brody’s working email for Webflow form notifications  
 
-Replace the three TBD values before go-live. Staging can stay on `*.webflow.io`.
+Staging can stay on `*.webflow.io`. Canonical after go-live: `https://veriterm.ca` (www redirects to apex).
 
 ---
 
@@ -562,7 +562,7 @@ Links: Return home · Request a demo
 
 ## 10 — SEO
 
-Assume `https://PRIMARY_DOMAIN` after go-live. Staging: noindex the `webflow.io` host if Webflow allows.
+Assume `https://veriterm.ca` after go-live. Staging: noindex the `webflow.io` host if Webflow allows.
 
 | Page | Title | Meta description |
 |---|---|---|
@@ -647,7 +647,7 @@ Request a demo form (fields exactly as §08) → email to Brody. Success and err
 
 ### Session 4 (after domain)
 
-Connect `PRIMARY_DOMAIN`. Use **the DNS records Webflow shows at that time**. Do not change MX / SPF / DKIM / DMARC. Set `DEMO_INBOX`. Fill title tags. Analytics only after the launch checklist item is checked.
+Connect `veriterm.ca` and `www.veriterm.ca`. Use **the DNS records Webflow shows at that time**. Do not change MX / SPF / DKIM / DMARC except as a mail host instructs when `hello@veriterm.ca` is set up. Point form notifications at Brody’s working email until that mailbox (or Cloudflare Email Routing) exists. Fill title tags. Analytics only after the launch checklist item is checked.
 
 ### Breakpoints and browsers
 
@@ -689,9 +689,9 @@ One tool later: Plausible **or** GA4, not both. Events: `cta_request_demo` (with
 
 | Gate | Status |
 |---|---|
-| `PRIMARY_DOMAIN` chosen (.com or .ca) | Open |
+| `PRIMARY_DOMAIN` | Done — `veriterm.ca` |
 | `APP_URL` | Open — hide Sign In |
-| `DEMO_INBOX` | Open — use working email |
+| `DEMO_INBOX` | Open — Brody’s working email until `hello@veriterm.ca` |
 | Security claims evidenced | Open |
 | Counsel Privacy/Terms | Interim copy is OK to start; replace before heavy promotion |
 | Analytics/consent | Off until approved |
