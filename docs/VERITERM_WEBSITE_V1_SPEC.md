@@ -622,17 +622,19 @@ Repeat the four tenant-side cards from §03.7 as sections. Same CTA.
 
 ### Accounts and plans
 
-- Create a Webflow account (Workspace Starter is enough for you plus a later guest).  
-- New **blank** site (no template, no Webflow AI rewrite of the H1).  
-- You can design on the free Starter site plan (`webflow.io` only) and buy **Premium Site** when you need CMS or a custom domain. For this V1 you can stay Basic if you skip CMS; Premium is still the plan we recommended if you want CMS later.  
-- Site name: Veriterm.
+- Create a Webflow account. Keep the **free Starter Workspace** (do not buy a Workspace upgrade).  
+- New **blank** site named Veriterm (no template, no Webflow AI rewrite of the H1).  
+- **Session 1 can start on the free Starter Site plan.** That plan publishes only to `*.webflow.io` and allows **two static pages**. 404 is a utility page and does not count.  
+- Buy a **Basic Site plan** (about **$15/month billed yearly** at Webflow’s current 2026 pricing) before you add the rest of the sitemap **or** connect `veriterm.ca` — whichever comes first. Basic gives custom domain, 300 pages, unlimited form submissions, and no CMS.  
+- Do **not** buy **Premium Site** for V1 (CMS, form file uploads). We are not using CMS and we must not accept file uploads on the demo form.  
+- Do **not** buy a domain from Webflow; `veriterm.ca` is already at Cloudflare.
 
 ### Session 1 (do this first, in order)
 
 1. Site settings → Fonts → add **Manrope**.  
 2. Create colour variables from §01.  
 3. Create a **Nav** Symbol and a **Footer** Symbol.  
-4. Add pages from the sitemap (empty, correct slugs).  
+4. On free Starter, keep the site to **Home** (and 404 if Webflow created it). Add the other sitemap pages only after Basic is active.  
 5. Build **Home hero** (navy, type, two buttons) and confirm it matches §03.2 with no image.  
 6. Duplicate the primary button as a Symbol.  
 7. Publish to `veriterm.webflow.io` (or whatever slug Webflow assigns) and look at it on your phone.
