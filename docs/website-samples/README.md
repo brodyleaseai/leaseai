@@ -11,3 +11,21 @@ Each file has a cover with the Veriterm stacked logo, a running header with the 
 | `veriterm-sample-cam-workpaper.pdf` | Landlord 2028 OpEx vs lease; $24,600 variance on excluded items |
 
 Regenerate: `python3 docs/website-samples/generate_veriterm_sample_reports.py` (overwrites the PDFs in this folder).
+
+## Where these go on the site
+
+Do not embed the PDFs, and do not give each report its own tall card. Three downloads should read as a compact strip, not a gallery.
+
+**Home** — one slim band after the product screenshot:
+
+1. Heading: `Sample reports`
+2. One sentence: `Fictional 123 Main Street file — the same facts as the cards above. Format only; not a client matter.`
+3. A row of three text links (or small buttons) that download the PDFs:
+   - Lease abstract
+   - Amendment resolution
+   - CAM workpaper
+4. Optional: `What you receive` as a short sentence under the links, not a second band of cards.
+
+Webflow: one Box, Flex, Direction Horizontal, Align X Space between (or Left + 16px gap). On tablet/mobile, wrap to a column. Asset Manager → upload the three PDFs → link each button to its asset (open in new tab).
+
+**Product** — the same three links under deliverables. No iframe, no extra preview pages.

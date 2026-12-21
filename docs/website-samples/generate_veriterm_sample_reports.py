@@ -103,14 +103,6 @@ def styles():
             "tdC", fontName=BODY, fontSize=9, textColor=NAVY,
             leading=12, alignment=TA_CENTER,
         ),
-        "kpiV": ParagraphStyle(
-            "kpiV", fontName=BOLD, fontSize=12, textColor=WHITE,
-            alignment=TA_CENTER, leading=15,
-        ),
-        "kpiL": ParagraphStyle(
-            "kpiL", fontName=BODY, fontSize=7.5, textColor=colors.HexColor("#C5D0DB"),
-            alignment=TA_CENTER, leading=10, spaceBefore=2,
-        ),
         "green": ParagraphStyle(
             "green", fontName=BOLD, fontSize=9, textColor=SUCCESS, leading=12,
         ),
@@ -234,16 +226,37 @@ def _chip(text, bg=AMBER_BG, fg=AMBER):
 
 
 def _kpis(items):
-    values = [Paragraph(v, S["kpiV"]) for v, _ in items]
-    labels = [Paragraph(l, S["kpiL"]) for _, l in items]
-    t = Table([values, labels], colWidths=[6.8 * inch / len(items)] * len(items))
+    """Single-line string cells so every value shares one baseline.
+
+    Paragraphs wrap on spaces (e.g. '$45.00 PSF'), which makes that cell
+    taller and shifts siblings when VALIGN is MIDDLE.
+    """
+    n = len(items)
+    col = 6.8 * inch / n
+    values = [v for v, _ in items]
+    labels = [l for _, l in items]
+    t = Table(
+        [values, labels],
+        colWidths=[col] * n,
+        rowHeights=[22, 16],
+    )
     t.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), NAVY),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("TEXTCOLOR", (0, 0), (-1, 0), WHITE),
+        ("TEXTCOLOR", (0, 1), (-1, 1), colors.HexColor("#C5D0DB")),
+        ("FONTNAME", (0, 0), (-1, 0), BOLD),
+        ("FONTNAME", (0, 1), (-1, 1), BODY),
+        ("FONTSIZE", (0, 0), (-1, 0), 11),
+        ("FONTSIZE", (0, 1), (-1, 1), 7.5),
         ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("TOPPADDING", (0, 0), (-1, 0), 12),
-        ("BOTTOMPADDING", (1, 0), (-1, -1), 12),
-        ("TOPPADDING", (1, 0), (-1, -1), 2),
+        ("VALIGN", (0, 0), (-1, 0), "BOTTOM"),
+        ("VALIGN", (0, 1), (-1, 1), "TOP"),
+        ("TOPPADDING", (0, 0), (-1, 0), 10),
+        ("BOTTOMPADDING", (0, 0), (-1, 0), 3),
+        ("TOPPADDING", (0, 1), (-1, 1), 2),
+        ("BOTTOMPADDING", (0, 1), (-1, 1), 10),
+        ("LEFTPADDING", (0, 0), (-1, -1), 2),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 2),
         ("LINEAFTER", (0, 0), (-2, -1), 0.4, NAVY_MID),
         ("BOX", (0, 0), (-1, -1), 0, NAVY),
     ]))
@@ -282,7 +295,10 @@ FILE_FACTS = [
     ("Property", "123 Main Street, Suite 400 — Vancouver, BC"),
     ("Tenant", "Northshore Office Ltd."),
     ("Landlord", "Pacific Ridge Holdings Ltd."),
-    ("Documents", "Original Lease (1 Jan 2025) · Amendment 1 (1 Mar 2026) · Amendment 2 (1 Jan 2028)"),
+    ("Documents",
+     "Original Lease (1 Jan 2025)<br/>"
+     "Amendment 1 (1 Mar 2026)<br/>"
+     "Amendment 2 (1 Jan 2028)"),
     ("Sample ID", "VT-SAMPLE-123MAIN"),
     ("Prepared", "21 December 2026"),
 ]
@@ -317,7 +333,7 @@ def build_abstract():
             ["Annual base rent", "$1,350,000", "Calculated", "PSF × area"],
             ["Monthly base rent", "$112,500", "Calculated", "Annual ÷ 12"],
             ["Permitted use", "General office use", "Extracted", "Original Lease, §4"],
-            ["Renewal option", "One 5-year option remaining; 12 months' notice", "Extracted", "Original Lease, §18"],
+            ["Renewal option", "One 5-year option (12-mo notice)", "Extracted", "Original Lease, §18"],
             ["Operating costs", "Proportionate share of Controllable OpEx; capital excluded", "Extracted", "Original Lease, §7"],
             ["Status", ("Resolved", "green"), "Resolved", "Amendment graph"],
         ],
@@ -328,7 +344,7 @@ def build_abstract():
         ["Date", "Event", "Action"],
         [
             ["1 Jan 2025", "Commencement", "—"],
-            ["1 Mar 2026", "Amendment 1 effective (area +5,000 SF)", "Share of OpEx should be recomputed"],
+            ["1 Mar 2026", "Amendment 1 effective (area +5,000 SF)", "Recompute OpEx share"],
             ["1 Jan 2028", "Amendment 2 effective (rent $45.00 PSF)", "Rent schedule updated"],
             ["31 Dec 2029", "Renewal notice deadline (12 months before expiry)", "Flagged — diary this date"],
             ["31 Dec 2030", "Expiry", "Unless option exercised"],
@@ -395,7 +411,7 @@ def build_amendment():
             ["Rentable area", "25,000 SF", "30,000 SF", "30,000 SF", ("30,000 SF", "tdBold")],
             ["Annual base rent", "$1,000,000", "$1,200,000", "$1,350,000", ("$1,350,000", "tdBold")],
             ["Expiry", "31 Dec 2030", "Unchanged", "Unchanged", ("31 Dec 2030", "tdBold")],
-            ["Renewal option", "One × 5 years", "Unchanged", "Unchanged", ("One × 5 years remaining", "tdBold")],
+            ["Renewal option", "One 5-year option", "Unchanged", "Unchanged", ("One 5-year option", "tdBold")],
         ],
         [1.35 * inch, 1.35 * inch, 1.35 * inch, 1.35 * inch, 1.4 * inch],
     ))
@@ -467,8 +483,8 @@ def build_cam():
     story.append(_grid(
         ["Item", "Billed", "Lease treatment", "Tenant-share variance"],
         [
-            ["Roof replacement (capital)", "$180,000", "Excluded — capital improvement, §7.3", "$21,600"],
-            ["Building marketing levy", "$25,000", "Excluded — not Controllable OpEx, §7.2", "$3,000"],
+            ["Roof replacement (capital)", "$180,000", "Excluded — capital (§7.3)", "$21,600"],
+            ["Building marketing levy", "$25,000", "Excluded — not OpEx (§7.2)", "$3,000"],
         ],
         [2.05 * inch, 1.15 * inch, 2.35 * inch, 1.25 * inch],
     ))
