@@ -2,7 +2,7 @@
 
 Fictional 123 Main Street deliverables for the marketing site. Same facts as the Home amendment cards and dashboard screenshot.
 
-**Not a client file.** Each PDF is watermarked: *Illustrative example for demonstration purposes only.*
+Each file has a cover with the Veriterm stacked logo, a running header with the mark + wordmark, KPI strip, source vs calculated labels, and a footer stating it is an illustrative sample — not a client file and not a legal opinion.
 
 | File | What it shows |
 | --- | --- |

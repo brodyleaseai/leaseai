@@ -1,87 +1,93 @@
 #!/usr/bin/env python3
-"""Generate fictional Veriterm sample PDFs for the marketing website."""
+"""Fictional Veriterm sample PDFs for the marketing website."""
 from __future__ import annotations
 
 import os
-from datetime import datetime
+from pathlib import Path
+
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import letter
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    Image,
+    KeepTogether,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    KeepTogether,
-    HRFlowable,
 )
 
 NAVY = colors.HexColor("#0B1F3A")
 NAVY_MID = colors.HexColor("#1B3A5C")
 STEEL = colors.HexColor("#8A9AAB")
 RULE = colors.HexColor("#D5DCE3")
+NAVY_LIGHT = colors.HexColor("#E8EEF4")
 SUCCESS = colors.HexColor("#1B5E20")
 SUCCESS_BG = colors.HexColor("#E8F5E9")
+AMBER = colors.HexColor("#F57F17")
+AMBER_BG = colors.HexColor("#FFF8E1")
 WHITE = colors.white
 ROW = colors.HexColor("#F6F8FA")
 DISCLAIMER = (
     "Illustrative example for demonstration purposes only. "
-    "Not based on an actual client file."
+    "Not based on an actual client file. Not a legal opinion."
 )
-FOOTER = "Veriterm Contract Intelligence Inc. · Vancouver, BC"
-OUT = os.path.dirname(os.path.abspath(__file__))
-SAMPLES = os.environ.get("VERITERM_SAMPLE_OUT", OUT)
+COMPANY = "Veriterm Contract Intelligence Inc."
+LOCATION = "Vancouver, BC"
+TAGLINE = "Clearer terms. Brighter outcomes."
+HERE = Path(__file__).resolve().parent
+BRAND = HERE / "brand"
+LOGO = BRAND / "veriterm-logo.png"
+MARK = BRAND / "veriterm-mark.png"
+SAMPLES = Path(os.environ.get("VERITERM_SAMPLE_OUT", str(HERE)))
 
 
 def _register_fonts():
-    candidates = [
-        ("/usr/share/fonts/truetype/macos/Inter-Regular.ttf",
-         "/usr/share/fonts/truetype/macos/Inter-SemiBold.ttf"),
-        ("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-         "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"),
-    ]
-    for regular, bold in candidates:
-        if os.path.exists(regular) and os.path.exists(bold):
-            pdfmetrics.registerFont(TTFont("Body", regular))
-            pdfmetrics.registerFont(TTFont("Body-Bold", bold))
-            return "Body", "Body-Bold"
+    regular = Path("/usr/share/fonts/truetype/macos/Inter-Regular.ttf")
+    semibold = Path("/usr/share/fonts/truetype/macos/Inter-SemiBold.ttf")
+    if regular.exists() and semibold.exists():
+        pdfmetrics.registerFont(TTFont("Body", str(regular)))
+        pdfmetrics.registerFont(TTFont("Body-Bold", str(semibold)))
+        return "Body", "Body-Bold"
     return "Helvetica", "Helvetica-Bold"
 
 
 BODY, BOLD = _register_fonts()
 
 
-def _styles():
-    ss = getSampleStyleSheet()
-    styles = {
-        "eyebrow": ParagraphStyle(
-            "eyebrow", fontName=BOLD, fontSize=9, textColor=STEEL,
-            spaceAfter=4, alignment=TA_LEFT,
+def styles():
+    return {
+        "centerMuted": ParagraphStyle(
+            "centerMuted", fontName=BODY, fontSize=8, textColor=STEEL,
+            alignment=TA_CENTER, leading=11, spaceAfter=4,
         ),
         "h1": ParagraphStyle(
-            "h1", fontName=BOLD, fontSize=20, textColor=NAVY,
-            leading=26, spaceAfter=8,
+            "h1", fontName=BOLD, fontSize=22, textColor=NAVY,
+            alignment=TA_CENTER, leading=26, spaceAfter=4, spaceBefore=4,
+        ),
+        "tag": ParagraphStyle(
+            "tag", fontName=BODY, fontSize=10, textColor=STEEL,
+            alignment=TA_CENTER, spaceAfter=10,
         ),
         "h2": ParagraphStyle(
             "h2", fontName=BOLD, fontSize=13, textColor=NAVY,
-            spaceBefore=14, spaceAfter=8,
+            spaceBefore=12, spaceAfter=8,
         ),
         "body": ParagraphStyle(
             "body", fontName=BODY, fontSize=10, textColor=NAVY,
             leading=14, spaceAfter=8,
         ),
         "muted": ParagraphStyle(
-            "muted", fontName=BODY, fontSize=9, textColor=STEEL,
-            leading=12, spaceAfter=6,
+            "muted", fontName=BODY, fontSize=9, textColor=STEEL, leading=12,
         ),
-        "disclaimer": ParagraphStyle(
-            "disclaimer", fontName=BODY, fontSize=8, textColor=STEEL,
+        "small": ParagraphStyle(
+            "small", fontName=BODY, fontSize=8, textColor=STEEL,
             leading=11, alignment=TA_CENTER,
         ),
         "th": ParagraphStyle(
@@ -93,85 +99,120 @@ def _styles():
         "tdBold": ParagraphStyle(
             "tdBold", fontName=BOLD, fontSize=9, textColor=NAVY, leading=12,
         ),
+        "tdC": ParagraphStyle(
+            "tdC", fontName=BODY, fontSize=9, textColor=NAVY,
+            leading=12, alignment=TA_CENTER,
+        ),
+        "kpiV": ParagraphStyle(
+            "kpiV", fontName=BOLD, fontSize=12, textColor=WHITE,
+            alignment=TA_CENTER, leading=15,
+        ),
+        "kpiL": ParagraphStyle(
+            "kpiL", fontName=BODY, fontSize=7.5, textColor=colors.HexColor("#C5D0DB"),
+            alignment=TA_CENTER, leading=10, spaceBefore=2,
+        ),
         "green": ParagraphStyle(
             "green", fontName=BOLD, fontSize=9, textColor=SUCCESS, leading=12,
         ),
-        "cellR": ParagraphStyle(
-            "cellR", fontName=BODY, fontSize=9, textColor=NAVY,
-            leading=12, alignment=TA_RIGHT,
+        "chip": ParagraphStyle(
+            "chip", fontName=BOLD, fontSize=8, textColor=AMBER,
+            alignment=TA_CENTER, leading=11,
         ),
-        "cellRB": ParagraphStyle(
-            "cellRB", fontName=BOLD, fontSize=9, textColor=NAVY,
-            leading=12, alignment=TA_RIGHT,
+        "whiteC": ParagraphStyle(
+            "whiteC", fontName=BOLD, fontSize=9, textColor=WHITE,
+            alignment=TA_CENTER, leading=12,
         ),
     }
-    return styles
+
+
+S = styles()
 
 
 def _header_footer(canvas, doc):
     canvas.saveState()
     w, h = letter
+    is_cover = getattr(doc, "_is_cover", False) and doc.page == 1
+
+    if not is_cover:
+        if MARK.exists():
+            canvas.drawImage(
+                str(MARK), 0.7 * inch, h - 0.58 * inch,
+                width=0.36 * inch, height=0.36 * inch,
+                mask="auto", preserveAspectRatio=True, anchor="c",
+            )
+        canvas.setFillColor(NAVY)
+        canvas.setFont(BOLD, 11)
+        canvas.drawString(1.14 * inch, h - 0.48 * inch, "VERITERM")
+        canvas.setFillColor(STEEL)
+        canvas.setFont(BODY, 8)
+        canvas.drawRightString(w - 0.7 * inch, h - 0.40 * inch, doc.title)
+        canvas.setFont(BODY, 7)
+        canvas.drawRightString(w - 0.7 * inch, h - 0.54 * inch, f"{COMPANY}")
+        canvas.setStrokeColor(NAVY)
+        canvas.setLineWidth(1.25)
+        canvas.line(0.7 * inch, h - 0.68 * inch, w - 0.7 * inch, h - 0.68 * inch)
+    else:
+        canvas.setFillColor(NAVY)
+        canvas.rect(0, h - 10, w, 10, fill=1, stroke=0)
+
     canvas.setFillColor(NAVY)
-    canvas.rect(0, h - 36, w, 36, fill=1, stroke=0)
+    canvas.rect(0, 0, w, 28, fill=1, stroke=0)
     canvas.setFillColor(WHITE)
-    canvas.setFont(BOLD, 10)
-    canvas.drawString(0.7 * inch, h - 23, "VERITERM")
-    canvas.setFont(BODY, 8)
-    canvas.drawRightString(w - 0.7 * inch, h - 23, doc.title)
-    canvas.setFillColor(STEEL)
-    canvas.setFont(BODY, 7.5)
-    canvas.drawString(0.7 * inch, 0.42 * inch, DISCLAIMER)
-    canvas.drawRightString(w - 0.7 * inch, 0.42 * inch, f"{FOOTER}  ·  {doc.page}")
-    canvas.setStrokeColor(RULE)
-    canvas.setLineWidth(0.5)
-    canvas.line(0.7 * inch, 0.58 * inch, w - 0.7 * inch, 0.58 * inch)
+    canvas.setFont(BODY, 7)
+    canvas.drawString(0.7 * inch, 12, "Illustrative sample. Not a client file. Not a legal opinion.")
+    canvas.drawRightString(w - 0.7 * inch, 12, f"Page {doc.page}")
     canvas.restoreState()
 
 
-def _kv_table(rows, styles, col1=1.7 * inch, col2=5.1 * inch):
-    data = []
-    for label, value in rows:
-        data.append([
-            Paragraph(label, styles["tdBold"]),
-            Paragraph(str(value), styles["td"]),
-        ])
+def _cover_header_footer(canvas, doc):
+    doc._is_cover = True
+    _header_footer(canvas, doc)
+
+
+def _inner_header_footer(canvas, doc):
+    doc._is_cover = False
+    _header_footer(canvas, doc)
+
+
+def _kv(rows, col1=1.65 * inch, col2=5.15 * inch):
+    data = [
+        [Paragraph(k, S["tdBold"]), Paragraph(str(v), S["td"])]
+        for k, v in rows
+    ]
     t = Table(data, colWidths=[col1, col2])
     t.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (0, -1), ROW),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("BACKGROUND", (0, 0), (0, -1), NAVY_LIGHT),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("LEFTPADDING", (0, 0), (-1, -1), 8),
         ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-        ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+        ("TOPPADDING", (0, 0), (-1, -1), 7),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
         ("LINEBELOW", (0, 0), (-1, -1), 0.4, RULE),
-        ("BOX", (0, 0), (-1, -1), 0.6, RULE),
+        ("BOX", (0, 0), (-1, -1), 0.7, RULE),
     ]))
     return t
 
 
-def _grid(header, body_rows, styles, widths):
-    data = [[Paragraph(h, styles["th"]) for h in header]]
-    for row in body_rows:
+def _grid(header, rows, widths):
+    data = [[Paragraph(h, S["th"]) for h in header]]
+    for row in rows:
         cells = []
-        for i, cell in enumerate(row):
+        for cell in row:
             if isinstance(cell, tuple):
-                text, kind = cell
-                cells.append(Paragraph(text, styles[kind]))
+                cells.append(Paragraph(cell[0], S[cell[1]]))
             else:
-                cells.append(Paragraph(str(cell), styles["td"]))
+                cells.append(Paragraph(str(cell), S["td"]))
         data.append(cells)
     t = Table(data, colWidths=widths, repeatRows=1)
     cmds = [
         ("BACKGROUND", (0, 0), (-1, 0), NAVY),
-        ("TEXTCOLOR", (0, 0), (-1, 0), WHITE),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("LEFTPADDING", (0, 0), (-1, -1), 7),
         ("RIGHTPADDING", (0, 0), (-1, -1), 7),
         ("TOPPADDING", (0, 0), (-1, -1), 7),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
         ("LINEBELOW", (0, 1), (-1, -1), 0.4, RULE),
-        ("BOX", (0, 0), (-1, -1), 0.6, RULE),
-        ("ALIGN", (1, 1), (-1, -1), "LEFT"),
+        ("BOX", (0, 0), (-1, -1), 0.7, RULE),
     ]
     for i in range(1, len(data)):
         if i % 2 == 0:
@@ -180,109 +221,162 @@ def _grid(header, body_rows, styles, widths):
     return t
 
 
-def _banner(text, styles, fill=SUCCESS_BG, fg=SUCCESS):
-    inner = ParagraphStyle("banner", parent=styles["tdBold"], textColor=fg, alignment=TA_CENTER)
+def _chip(text, bg=AMBER_BG, fg=AMBER):
+    inner = ParagraphStyle("chip2", parent=S["chip"], textColor=fg)
     t = Table([[Paragraph(text, inner)]], colWidths=[6.8 * inch])
     t.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), fill),
-        ("BOX", (0, 0), (-1, -1), 0.6, fg),
+        ("BACKGROUND", (0, 0), (-1, -1), bg),
+        ("BOX", (0, 0), (-1, -1), 0.8, fg),
         ("TOPPADDING", (0, 0), (-1, -1), 8),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
     ]))
     return t
 
 
-def _doc(path, title):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    doc = SimpleDocTemplate(
-        path,
-        pagesize=letter,
-        leftMargin=0.7 * inch,
-        rightMargin=0.7 * inch,
-        topMargin=0.7 * inch,
-        bottomMargin=0.75 * inch,
-        title=title,
-        author="Veriterm Contract Intelligence Inc.",
-    )
-    return doc
+def _kpis(items):
+    values = [Paragraph(v, S["kpiV"]) for v, _ in items]
+    labels = [Paragraph(l, S["kpiL"]) for _, l in items]
+    t = Table([values, labels], colWidths=[6.8 * inch / len(items)] * len(items))
+    t.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), NAVY),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("TOPPADDING", (0, 0), (-1, 0), 12),
+        ("BOTTOMPADDING", (1, 0), (-1, -1), 12),
+        ("TOPPADDING", (1, 0), (-1, -1), 2),
+        ("LINEAFTER", (0, 0), (-2, -1), 0.4, NAVY_MID),
+        ("BOX", (0, 0), (-1, -1), 0, NAVY),
+    ]))
+    return t
 
 
-def build_abstract(styles):
+def _logo():
+    img = Image(str(LOGO), width=2.45 * inch, height=1.51 * inch)
+    img.hAlign = "CENTER"
+    return img
+
+
+def cover(title, kpis, facts):
     story = []
-    story.append(Paragraph("SAMPLE DELIVERABLE", styles["eyebrow"]))
-    story.append(Paragraph("Lease Abstract Report", styles["h1"]))
-    story.append(Paragraph(DISCLAIMER, styles["muted"]))
-    story.append(Spacer(1, 6))
-    story.append(_kv_table([
-        ("Property", "123 Main Street, Suite 400 — Vancouver, BC"),
-        ("Tenant", "Northshore Office Ltd."),
-        ("Landlord", "Pacific Ridge Holdings Ltd."),
-        ("File", "Original lease dated 1 January 2025, plus two amendments"),
-        ("Prepared", datetime.now().strftime("%d %B %Y")),
-    ], styles))
-    story.append(Paragraph("Current contractual position", styles["h2"]))
+    story.append(Spacer(1, 0.15 * inch))
+    story.append(_logo())
+    story.append(Paragraph(title, S["h1"]))
+    story.append(Spacer(1, 4))
+    story.append(_chip("SAMPLE DELIVERABLE  ·  FICTIONAL FILE  ·  123 MAIN STREET"))
+    story.append(Spacer(1, 12))
+    story.append(_kpis(kpis))
+    story.append(Spacer(1, 14))
+    story.append(_kv(facts))
+    story.append(Spacer(1, 12))
     story.append(Paragraph(
-        "Terms below reflect the current position after Amendment 1 (area) and "
-        "Amendment 2 (base rent). Source references point to the governing document.",
-        styles["body"],
+        f"Prepared by <b>{COMPANY}</b> · {LOCATION}. "
+        "Figures are labelled extracted, calculated, or flagged for review. "
+        "This sample shows report format only.",
+        S["muted"],
     ))
-    story.append(_grid(
-        ["Term", "Current value", "Source"],
-        [
-            ["Parties", "Pacific Ridge Holdings Ltd. (Landlord) / Northshore Office Ltd. (Tenant)", "Original Lease, p. 1"],
-            ["Premises", "Suite 400, 123 Main Street, Vancouver, BC", "Original Lease, §1.1"],
-            ["Rentable area", "30,000 SF", "Amendment 1, §2"],
-            ["Commencement", "1 January 2025", "Original Lease, §2.1"],
-            ["Expiry", "31 December 2030", "Original Lease, §2.2"],
-            ["Base rent", "$45.00 PSF / year", "Amendment 2, §1"],
-            ["Annual base rent", "$1,350,000", "Calculated from current PSF × area"],
-            ["Monthly base rent", "$112,500", "Calculated"],
-            ["Permitted use", "General office use", "Original Lease, §4"],
-            ["Renewal option", "One 5-year option remaining; 12 months' written notice", "Original Lease, §18"],
-            ["Operating costs", "Proportionate share of Controllable OpEx; capital excluded", "Original Lease, §7"],
-            ["Status", ("Resolved — current position established", "green"), "Amendment graph"],
-        ],
-        styles,
-        [1.6 * inch, 3.3 * inch, 1.9 * inch],
-    ))
-    story.append(Paragraph("Items flagged for human review", styles["h2"]))
-    story.append(_grid(
-        ["Item", "Why it is flagged"],
-        [
-            ["Renewal notice window", "Notice must be given 12 months before expiry. Calendar reminder recommended."],
-            ["Operating-cost cap", "Cap language is limited to 'controllable expenses.' Uncontrollable items are not defined with a list."],
-        ],
-        styles,
-        [2.2 * inch, 4.6 * inch],
-    ))
-    story.append(Spacer(1, 10))
-    story.append(Paragraph(
-        "This sample shows the format of a Veriterm lease abstract: current terms, "
-        "source references, calculated figures labelled as calculated, and items "
-        "left for human review. It is not a legal opinion.",
-        styles["muted"],
-    ))
+    story.append(PageBreak())
     return story
 
 
-def build_amendment(styles):
-    story = []
-    story.append(Paragraph("SAMPLE DELIVERABLE", styles["eyebrow"]))
-    story.append(Paragraph("Amendment Resolution Report", styles["h1"]))
-    story.append(Paragraph(DISCLAIMER, styles["muted"]))
+FILE_FACTS = [
+    ("Property", "123 Main Street, Suite 400 — Vancouver, BC"),
+    ("Tenant", "Northshore Office Ltd."),
+    ("Landlord", "Pacific Ridge Holdings Ltd."),
+    ("Documents", "Original Lease (1 Jan 2025) · Amendment 1 (1 Mar 2026) · Amendment 2 (1 Jan 2028)"),
+    ("Sample ID", "VT-SAMPLE-123MAIN"),
+    ("Prepared", "21 December 2026"),
+]
+
+
+def build_abstract():
+    story = cover(
+        "Lease Abstract Report",
+        [
+            ("$45.00 PSF", "Current base rent"),
+            ("30,000 SF", "Rentable area"),
+            ("31 Dec 2030", "Expiry"),
+            ("Resolved", "Contractual status"),
+        ],
+        FILE_FACTS,
+    )
+    story.append(Paragraph("Current contractual position", S["h2"]))
+    story.append(Paragraph(
+        "Terms below are the current position after two amendments. "
+        "Source names the governing document. Calculated figures are labelled as such.",
+        S["body"],
+    ))
+    story.append(_grid(
+        ["Term", "Current value", "Kind", "Source"],
+        [
+            ["Parties", "Pacific Ridge Holdings Ltd. / Northshore Office Ltd.", "Extracted", "Original Lease, p. 1"],
+            ["Premises", "Suite 400, 123 Main Street, Vancouver, BC", "Extracted", "Original Lease, §1.1"],
+            ["Rentable area", "30,000 SF", "Extracted", "Amendment 1, §2"],
+            ["Commencement", "1 January 2025", "Extracted", "Original Lease, §2.1"],
+            ["Expiry", "31 December 2030", "Extracted", "Original Lease, §2.2"],
+            ["Base rent", "$45.00 PSF / year", "Extracted", "Amendment 2, §1"],
+            ["Annual base rent", "$1,350,000", "Calculated", "PSF × area"],
+            ["Monthly base rent", "$112,500", "Calculated", "Annual ÷ 12"],
+            ["Permitted use", "General office use", "Extracted", "Original Lease, §4"],
+            ["Renewal option", "One 5-year option remaining; 12 months' notice", "Extracted", "Original Lease, §18"],
+            ["Operating costs", "Proportionate share of Controllable OpEx; capital excluded", "Extracted", "Original Lease, §7"],
+            ["Status", ("Resolved", "green"), "Resolved", "Amendment graph"],
+        ],
+        [1.45 * inch, 2.35 * inch, 0.95 * inch, 2.05 * inch],
+    ))
+    story.append(Paragraph("Critical dates", S["h2"]))
+    story.append(_grid(
+        ["Date", "Event", "Action"],
+        [
+            ["1 Jan 2025", "Commencement", "—"],
+            ["1 Mar 2026", "Amendment 1 effective (area +5,000 SF)", "Share of OpEx should be recomputed"],
+            ["1 Jan 2028", "Amendment 2 effective (rent $45.00 PSF)", "Rent schedule updated"],
+            ["31 Dec 2029", "Renewal notice deadline (12 months before expiry)", "Flagged — diary this date"],
+            ["31 Dec 2030", "Expiry", "Unless option exercised"],
+        ],
+        [1.4 * inch, 3.3 * inch, 2.1 * inch],
+    ))
+    story.append(KeepTogether([
+        Paragraph("Items flagged for human review", S["h2"]),
+        _grid(
+            ["Item", "Why it is flagged"],
+            [
+                ["Renewal notice window", "Notice is due 12 months before expiry (31 Dec 2029). Calendar reminder recommended."],
+                ["Operating-cost cap", "'Controllable expenses' is not defined with an exclusion list. Confirm treatment of utilities and insurance."],
+                ["Proportionate share after expansion", "Amendment 1 increases area but does not restate the share formula. Confirm against building RSF."],
+            ],
+            [2.1 * inch, 4.7 * inch],
+        ),
+        Paragraph("How to read this report", S["h2"]),
+        Paragraph(
+            "<b>Extracted</b> values are taken from a named clause. "
+            "<b>Calculated</b> values (annual and monthly rent) are derived from extracted PSF and area. "
+            "<b>Flagged</b> items need a person to confirm before they are used in a notice, payment, or filing. "
+            "This is not a legal opinion.",
+            S["body"],
+        ),
+    ]))
+    return story
+
+
+def build_amendment():
+    story = cover(
+        "Amendment Resolution Report",
+        [
+            ("3", "Documents in chain"),
+            ("+5,000 SF", "Area change"),
+            ("+$5.00 PSF", "Rent change"),
+            ("Resolved", "Current position"),
+        ],
+        FILE_FACTS,
+    )
+    story.append(Paragraph("What this report shows", S["h2"]))
     story.append(Paragraph(
         "Veriterm connects the original agreement and later amendments, identifies "
-        "which terms changed, and states the current contractual position. Unclear "
-        "or conflicting language is flagged for review.",
-        styles["body"],
+        "which terms changed, and states the current contractual position. "
+        "Unclear or conflicting language is flagged for review.",
+        S["body"],
     ))
-    story.append(_kv_table([
-        ("Property", "123 Main Street, Suite 400 — Vancouver, BC"),
-        ("Tenant", "Northshore Office Ltd."),
-        ("Documents in chain", "Original Lease (1 Jan 2025) · Amendment 1 (1 Mar 2026) · Amendment 2 (1 Jan 2028)"),
-        ("Resolution status", "Resolved"),
-    ], styles))
-    story.append(Paragraph("Document chain", styles["h2"]))
+    story.append(Paragraph("Document chain", S["h2"]))
     story.append(_grid(
         ["Document", "Effective", "What changed"],
         [
@@ -291,57 +385,68 @@ def build_amendment(styles):
             ["Amendment 2", "1 Jan 2028", "Base rent changed to $45.00 PSF (+$5.00 PSF)"],
             ["Current position", "—", "Base rent $45.00 PSF · Area 30,000 SF · Expiry 31 Dec 2030"],
         ],
-        styles,
-        [1.7 * inch, 1.3 * inch, 3.8 * inch],
+        [1.7 * inch, 1.25 * inch, 3.85 * inch],
     ))
-    story.append(Paragraph("Term-by-term resolution", styles["h2"]))
+    story.append(Paragraph("Term-by-term resolution", S["h2"]))
     story.append(_grid(
         ["Term", "Original", "After Am. 1", "After Am. 2", "Current"],
         [
             ["Base rent (PSF)", "$40.00", "$40.00", "$45.00", ("$45.00", "tdBold")],
             ["Rentable area", "25,000 SF", "30,000 SF", "30,000 SF", ("30,000 SF", "tdBold")],
-            ["Expiry", "31 Dec 2030", "31 Dec 2030", "31 Dec 2030", ("31 Dec 2030", "tdBold")],
+            ["Annual base rent", "$1,000,000", "$1,200,000", "$1,350,000", ("$1,350,000", "tdBold")],
+            ["Expiry", "31 Dec 2030", "Unchanged", "Unchanged", ("31 Dec 2030", "tdBold")],
             ["Renewal option", "One × 5 years", "Unchanged", "Unchanged", ("One × 5 years remaining", "tdBold")],
         ],
-        styles,
-        [1.4 * inch, 1.35 * inch, 1.35 * inch, 1.35 * inch, 1.35 * inch],
+        [1.35 * inch, 1.35 * inch, 1.35 * inch, 1.35 * inch, 1.4 * inch],
     ))
     story.append(Spacer(1, 10))
-    story.append(_banner("Status: Resolved — current contractual position established", styles))
-    story.append(Paragraph("Provisions that did not change", styles["h2"]))
+    story.append(_chip(
+        "Status: Resolved — current contractual position established",
+        SUCCESS_BG, SUCCESS,
+    ))
+    story.append(Paragraph("Provisions that did not change", S["h2"]))
     story.append(Paragraph(
         "Expiry, permitted use, and the remaining five-year renewal option were not "
         "modified by either amendment and remain as in the original lease.",
-        styles["body"],
+        S["body"],
     ))
-    story.append(Paragraph("Flagged for review", styles["h2"]))
+    story.append(Paragraph("Flagged for review", S["h2"]))
     story.append(Paragraph(
         "Amendment 1 expands the premises but does not restate the proportionate-share "
         "formula. Share should be recomputed against building rentable area before the "
         "next operating-cost year. Flagged for human confirmation.",
-        styles["body"],
+        S["body"],
+    ))
+    story.append(Paragraph("Reading the chain", S["h2"]))
+    story.append(Paragraph(
+        "Each column is the position <i>after</i> that instrument. "
+        "The Current column is what governs unless a later instrument is added. "
+        "Calculated annual rent uses the then-current PSF and area.",
+        S["body"],
     ))
     return story
 
 
-def build_cam(styles):
-    story = []
-    story.append(Paragraph("SAMPLE DELIVERABLE", styles["eyebrow"]))
-    story.append(Paragraph("Financial &amp; CAM Workpaper", styles["h1"]))
-    story.append(Paragraph(DISCLAIMER, styles["muted"]))
+def build_cam():
+    story = cover(
+        "Financial &amp; CAM Workpaper",
+        [
+            ("$258,000", "Landlord billed"),
+            ("$233,400", "Per lease"),
+            ("$24,600", "Variance"),
+            ("Review", "Recommendation"),
+        ],
+        FILE_FACTS + [
+            ("Period", "Calendar year 2028"),
+            ("Share used", "30,000 SF / 250,000 SF building = 12.0%"),
+        ],
+    )
+    story.append(Paragraph("Operating-cost reconciliation", S["h2"]))
     story.append(Paragraph(
-        "Tenant-side comparison of the landlord's 2028 operating-cost statement "
-        "against the lease: exclusions, proportionate share, and amount remaining due.",
-        styles["body"],
+        "Tenant-side comparison of the landlord's 2028 statement against the lease: "
+        "exclusions, proportionate share, and amount remaining due.",
+        S["body"],
     ))
-    story.append(_kv_table([
-        ("Property", "123 Main Street, Suite 400 — Vancouver, BC"),
-        ("Tenant", "Northshore Office Ltd."),
-        ("Period", "Calendar year 2028"),
-        ("Current area / share", "30,000 SF · 12.0% of 250,000 SF building"),
-        ("Base rent (current)", "$45.00 PSF · $1,350,000 per year · $112,500 per month"),
-    ], styles))
-    story.append(Paragraph("Operating-cost reconciliation", styles["h2"]))
     story.append(_grid(
         ["", "Landlord statement", "Per lease"],
         [
@@ -351,28 +456,23 @@ def build_cam(styles):
             [("Includable pool", "tdBold"), "$2,150,000", ("$1,945,000", "tdBold")],
             [("Tenant share (12.0%)", "tdBold"), "$258,000", ("$233,400", "tdBold")],
         ],
-        styles,
         [2.8 * inch, 2.0 * inch, 2.0 * inch],
     ))
     story.append(Spacer(1, 10))
-    story.append(_banner(
-        "Variance: $24,600 (10.5%)  ·  Status: Review recommended  ·  "
-        "Two excluded items billed in the landlord pool",
-        styles,
-        fill=colors.HexColor("#FFF8E1"),
-        fg=colors.HexColor("#F57F17"),
+    story.append(_chip(
+        "Variance $24,600 (10.5%)  ·  Two excluded items were billed in the landlord pool  ·  Review recommended",
+        AMBER_BG, AMBER,
     ))
-    story.append(Paragraph("Line items requiring review", styles["h2"]))
+    story.append(Paragraph("Line items requiring review", S["h2"]))
     story.append(_grid(
-        ["Item", "Billed", "Lease treatment", "Variance"],
+        ["Item", "Billed", "Lease treatment", "Tenant-share variance"],
         [
-            ["Roof replacement (capital)", "$180,000", "Excluded — capital improvement, §7.3", "$21,600 tenant share"],
-            ["Building marketing levy", "$25,000", "Excluded — not Controllable OpEx, §7.2", "$3,000 tenant share"],
+            ["Roof replacement (capital)", "$180,000", "Excluded — capital improvement, §7.3", "$21,600"],
+            ["Building marketing levy", "$25,000", "Excluded — not Controllable OpEx, §7.2", "$3,000"],
         ],
-        styles,
-        [2.0 * inch, 1.3 * inch, 2.2 * inch, 1.3 * inch],
+        [2.05 * inch, 1.15 * inch, 2.35 * inch, 1.25 * inch],
     ))
-    story.append(Paragraph("Rent position (illustrative)", styles["h2"]))
+    story.append(Paragraph("Rent position (illustrative)", S["h2"]))
     story.append(_grid(
         ["Component", "Monthly", "Annual"],
         [
@@ -380,33 +480,55 @@ def build_cam(styles):
             ["Estimated tenant OpEx (per lease)", "$19,450", "$233,400"],
             [("Estimated occupancy cost", "tdBold"), ("$131,950", "tdBold"), ("$1,583,400", "tdBold")],
         ],
-        styles,
         [3.4 * inch, 1.7 * inch, 1.7 * inch],
     ))
+    story.append(Paragraph("Recommendation", S["h2"]))
     story.append(Paragraph(
-        "This workpaper is prepared for the tenant's file, accountant, or a dispute "
-        "letter. It is not a legal opinion or an audit.",
-        styles["muted"],
+        "Request the landlord to remove the roof replacement and marketing levy "
+        "from the 2028 pool, or to credit $24,600 against the tenant share, "
+        "before the statement is accepted. Prepared for the tenant's file, "
+        "accountant, or a dispute letter. Not an audit and not a legal opinion.",
+        S["body"],
     ))
     return story
 
 
+def _build(path, title, builder):
+    SAMPLES.mkdir(parents=True, exist_ok=True)
+    doc = SimpleDocTemplate(
+        str(path),
+        pagesize=letter,
+        leftMargin=0.7 * inch,
+        rightMargin=0.7 * inch,
+        topMargin=0.85 * inch,
+        bottomMargin=0.55 * inch,
+        title=title,
+        author=COMPANY,
+    )
+
+    def first(c, d):
+        d._is_cover = True
+        _header_footer(c, d)
+
+    def later(c, d):
+        d._is_cover = False
+        _header_footer(c, d)
+
+    doc.build(builder(), onFirstPage=first, onLaterPages=later)
+
+
 def main():
-    styles = _styles()
-    os.makedirs(SAMPLES, exist_ok=True)
+    if not LOGO.exists() or not MARK.exists():
+        raise SystemExit(f"Brand files missing in {BRAND}")
     specs = [
         ("veriterm-sample-lease-abstract.pdf", "Lease Abstract Report", build_abstract),
         ("veriterm-sample-amendment-resolution.pdf", "Amendment Resolution Report", build_amendment),
         ("veriterm-sample-cam-workpaper.pdf", "Financial & CAM Workpaper", build_cam),
     ]
-    paths = []
     for name, title, builder in specs:
-        path = os.path.join(SAMPLES, name)
-        doc = _doc(path, title)
-        doc.build(builder(styles), onFirstPage=_header_footer, onLaterPages=_header_footer)
-        paths.append(path)
-        print("wrote", path, os.path.getsize(path))
-    return paths
+        path = SAMPLES / name
+        _build(path, title, builder)
+        print("wrote", path, path.stat().st_size)
 
 
 if __name__ == "__main__":
