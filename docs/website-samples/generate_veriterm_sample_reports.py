@@ -35,8 +35,8 @@ AMBER_BG = colors.HexColor("#FFF8E1")
 WHITE = colors.white
 ROW = colors.HexColor("#F6F8FA")
 DISCLAIMER = (
-    "Illustrative example for demonstration purposes only. "
-    "Not based on an actual client file. Not a legal opinion."
+    "Illustrative example of intended reporting format. "
+    "Fictional file. Not a live export from the application. Not a legal opinion."
 )
 COMPANY = "Veriterm Contract Intelligence Inc."
 LOCATION = "Vancouver, BC"
@@ -114,6 +114,23 @@ def styles():
             "whiteC", fontName=BOLD, fontSize=9, textColor=WHITE,
             alignment=TA_CENTER, leading=12,
         ),
+        "chainSub": ParagraphStyle(
+            "chainSub", fontName=BODY, fontSize=7.5,
+            textColor=colors.HexColor("#C5D0DB"),
+            alignment=TA_CENTER, leading=9,
+        ),
+        "arrow": ParagraphStyle(
+            "arrow", fontName=BOLD, fontSize=14, textColor=NAVY,
+            alignment=TA_CENTER, leading=16,
+        ),
+        "bannerT": ParagraphStyle(
+            "bannerT", fontName=BOLD, fontSize=8, textColor=WHITE,
+            alignment=TA_CENTER, leading=10, spaceAfter=2,
+        ),
+        "bannerB": ParagraphStyle(
+            "bannerB", fontName=BOLD, fontSize=12, textColor=WHITE,
+            alignment=TA_CENTER, leading=15,
+        ),
     }
 
 
@@ -151,7 +168,7 @@ def _header_footer(canvas, doc):
     canvas.rect(0, 0, w, 28, fill=1, stroke=0)
     canvas.setFillColor(WHITE)
     canvas.setFont(BODY, 7)
-    canvas.drawString(0.7 * inch, 12, "Illustrative sample. Not a client file. Not a legal opinion.")
+    canvas.drawString(0.7 * inch, 12, "Illustrative format. Fictional file. Not a live export. Not a legal opinion.")
     canvas.drawRightString(w - 0.7 * inch, 12, f"Page {doc.page}")
     canvas.restoreState()
 
@@ -210,6 +227,57 @@ def _grid(header, rows, widths):
         if i % 2 == 0:
             cmds.append(("BACKGROUND", (0, i), (-1, i), ROW))
     t.setStyle(TableStyle(cmds))
+    return t
+
+
+def _banner(title, body):
+    t = Table(
+        [[Paragraph(title, S["bannerT"])], [Paragraph(body, S["bannerB"])]],
+        colWidths=[6.8 * inch],
+    )
+    t.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), NAVY),
+        ("TOPPADDING", (0, 0), (0, 0), 8),
+        ("BOTTOMPADDING", (0, 0), (0, 0), 0),
+        ("TOPPADDING", (0, 1), (0, 1), 0),
+        ("BOTTOMPADDING", (0, 1), (0, 1), 10),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+    ]))
+    return t
+
+
+def _chain(steps):
+    boxes = []
+    for title, date in steps:
+        inner = Table(
+            [[Paragraph(title, S["whiteC"])], [Paragraph(date, S["chainSub"])]],
+            colWidths=[1.48 * inch],
+        )
+        inner.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), NAVY),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("TOPPADDING", (0, 0), (0, 0), 8),
+            ("BOTTOMPADDING", (0, 0), (0, 0), 1),
+            ("TOPPADDING", (0, 1), (0, 1), 1),
+            ("BOTTOMPADDING", (0, 1), (0, 1), 8),
+        ]))
+        boxes.append(inner)
+    row, widths = [], []
+    for i, box in enumerate(boxes):
+        row.append(box)
+        widths.append(1.48 * inch)
+        if i < len(boxes) - 1:
+            row.append(Paragraph("→", S["arrow"]))
+            widths.append(0.29 * inch)
+    t = Table([row], colWidths=widths)
+    t.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+    ]))
     return t
 
 
@@ -283,8 +351,8 @@ def cover(title, kpis, facts):
     story.append(Spacer(1, 12))
     story.append(Paragraph(
         f"Prepared by <b>{COMPANY}</b> · {LOCATION}. "
-        "Figures are labelled extracted, calculated, or flagged for review. "
-        "This sample shows report format only.",
+        "Illustrative example of intended reporting format and analytical capabilities. "
+        "Fictional file — not a live export from the application. Not a legal opinion.",
         S["muted"],
     ))
     story.append(PageBreak())
@@ -317,8 +385,9 @@ def build_abstract():
     )
     story.append(Paragraph("Current contractual position", S["h2"]))
     story.append(Paragraph(
-        "Terms below are the current position after two amendments. "
-        "Source names the governing document. Calculated figures are labelled as such.",
+        "Current position for the illustrative lease at 123 Main Street after the original "
+        "agreement and two amendments. Each extracted term names the source document and "
+        "provision. Calculated figures are derived from extracted PSF and area.",
         S["body"],
     ))
     story.append(_grid(
@@ -339,18 +408,25 @@ def build_abstract():
         ],
         [1.45 * inch, 2.35 * inch, 0.95 * inch, 2.05 * inch],
     ))
-    story.append(Paragraph("Critical dates", S["h2"]))
-    story.append(_grid(
-        ["Date", "Event", "Action"],
-        [
-            ["1 Jan 2025", "Commencement", "—"],
-            ["1 Mar 2026", "Amendment 1 effective (area +5,000 SF)", "Recompute OpEx share"],
-            ["1 Jan 2028", "Amendment 2 effective (rent $45.00 PSF)", "Rent schedule updated"],
-            ["31 Dec 2029", "Renewal notice deadline (12 months before expiry)", "Flagged — diary this date"],
-            ["31 Dec 2030", "Expiry", "Unless option exercised"],
-        ],
-        [1.4 * inch, 3.3 * inch, 2.1 * inch],
-    ))
+    story.append(KeepTogether([
+        Paragraph("Critical dates", S["h2"]),
+        _banner(
+            "CRITICAL DATE",
+            "Renewal notice deadline  ·  31 December 2029  ·  12 months before expiry",
+        ),
+        Spacer(1, 10),
+        _grid(
+            ["Date", "Event", "Action"],
+            [
+                ["1 Jan 2025", "Commencement", "—"],
+                ["1 Mar 2026", "Amendment 1 effective (area +5,000 SF)", "Recompute OpEx share"],
+                ["1 Jan 2028", "Amendment 2 effective (rent $45.00 PSF)", "Rent schedule updated"],
+                ["31 Dec 2029", "Renewal notice deadline (12 months before expiry)", "Flagged — diary this date"],
+                ["31 Dec 2030", "Expiry", "Unless option exercised"],
+            ],
+            [1.4 * inch, 3.3 * inch, 2.1 * inch],
+        ),
+    ]))
     story.append(KeepTogether([
         Paragraph("Items flagged for human review", S["h2"]),
         _grid(
@@ -389,10 +465,18 @@ def build_amendment():
     story.append(Paragraph(
         "Veriterm connects the original agreement and later amendments, identifies "
         "which terms changed, and states the current contractual position. "
-        "Unclear or conflicting language is flagged for review.",
+        "Each column is the position after that instrument. The Current column governs "
+        "unless a later instrument is added. Unclear language is flagged for review.",
         S["body"],
     ))
     story.append(Paragraph("Document chain", S["h2"]))
+    story.append(_chain([
+        ("Original Lease", "1 Jan 2025"),
+        ("Amendment 1", "1 Mar 2026"),
+        ("Amendment 2", "1 Jan 2028"),
+        ("Current position", "Governs today"),
+    ]))
+    story.append(Spacer(1, 10))
     story.append(_grid(
         ["Document", "Effective", "What changed"],
         [
@@ -417,6 +501,11 @@ def build_amendment():
     ))
     story.append(Spacer(1, 10))
     story.append(_chip(
+        "Change in annual base rent: +$350,000  ·  Combined effect of area and rate, not rate alone",
+        NAVY_LIGHT, NAVY,
+    ))
+    story.append(Spacer(1, 8))
+    story.append(_chip(
         "Status: Resolved — current contractual position established",
         SUCCESS_BG, SUCCESS,
     ))
@@ -433,13 +522,6 @@ def build_amendment():
         "next operating-cost year. Flagged for human confirmation.",
         S["body"],
     ))
-    story.append(Paragraph("Reading the chain", S["h2"]))
-    story.append(Paragraph(
-        "Each column is the position <i>after</i> that instrument. "
-        "The Current column is what governs unless a later instrument is added. "
-        "Calculated annual rent uses the then-current PSF and area.",
-        S["body"],
-    ))
     return story
 
 
@@ -449,7 +531,7 @@ def build_cam():
         [
             ("$258,000", "Landlord billed"),
             ("$233,400", "Per lease"),
-            ("$24,600", "Variance"),
+            ("$24,600", "Potential variance"),
             ("Review", "Recommendation"),
         ],
         FILE_FACTS + [
@@ -476,7 +558,7 @@ def build_cam():
     ))
     story.append(Spacer(1, 10))
     story.append(_chip(
-        "Variance $24,600 (10.5%)  ·  Two excluded items were billed in the landlord pool  ·  Review recommended",
+        "Potential operating-cost variance identified: $24,600  ·  Not a confirmed overcharge  ·  Review recommended",
         AMBER_BG, AMBER,
     ))
     story.append(Paragraph("Line items requiring review", S["h2"]))
@@ -498,14 +580,28 @@ def build_cam():
         ],
         [3.4 * inch, 1.7 * inch, 1.7 * inch],
     ))
-    story.append(Paragraph("Recommendation", S["h2"]))
-    story.append(Paragraph(
-        "Request the landlord to remove the roof replacement and marketing levy "
-        "from the 2028 pool, or to credit $24,600 against the tenant share, "
-        "before the statement is accepted. Prepared for the tenant's file, "
-        "accountant, or a dispute letter. Not an audit and not a legal opinion.",
-        S["body"],
-    ))
+    story.append(KeepTogether([
+        Paragraph("Assumptions used in this workpaper", S["h2"]),
+        _grid(
+            ["Assumption", "Value"],
+            [
+                ["Expense period", "Calendar year 2028"],
+                ["Share", "30,000 SF / 250,000 SF building = 12.0%"],
+                ["Documents reviewed", "Original Lease §7 · Amendment 1 · Landlord 2028 statement"],
+                ["Excluded-cost treatment", "Roof replacement §7.3 · Marketing levy §7.2"],
+            ],
+            [2.4 * inch, 4.4 * inch],
+        ),
+        Paragraph("Recommendation", S["h2"]),
+        Paragraph(
+            "Review the contractual treatment of the roof replacement and marketing levy. "
+            "Subject to confirmation of the applicable lease provisions and supporting expense "
+            "records, consider requesting an adjustment to the 2028 operating-cost reconciliation. "
+            "Prepared for the tenant's file, accountant, or a dispute letter. "
+            "Not an audit and not a legal opinion.",
+            S["body"],
+        ),
+    ]))
     return story
 
 
