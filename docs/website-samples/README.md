@@ -14,16 +14,14 @@ Page-2 crops for Webflow cards: `previews/`.
 
 Regenerate: `python3 docs/website-samples/generate_veriterm_sample_reports.py`
 
-## Where they go (compact — not a gallery)
+## Where they go
 
-**Home** — one band after the product screenshot, before Financial Intelligence.
+**Home** — one band after the existing four amendment cards, before Financial Intelligence.
 
-- Eyebrow: `ONE LEASE. THREE PERSPECTIVES.`
-- H2: `See what Veriterm delivers`
-- Body: `The same fictional 123 Main Street file, three ways: current terms, what changed, and the financial implications. Illustrative format — not a live export from the application.`
-- Three compact cards in a row (Amendment first). Each: page-2 preview image, title, one sentence, one button **Download sample** (opens the PDF in a new tab). No iframe. No second Preview button.
-- Caption: `All three reports use fictional information. They are not a legal opinion, audit, or accounting advice.`
+- Large **Amendment** page-2 image (readable: chain, rent/area table, +$350k). Click or Download opens the full PDF.
+- Two smaller downloads stacked beside it: Lease abstract, CAM workpaper.
+- Same fictional 123 Main Street file. Copy must say illustrative format, not a live export.
 
-**Product** — the same three links under deliverables.
+**Product** — three text links under deliverables (Amendment first).
 
 Webflow steps: `WEBFLOW.md`.

@@ -7,38 +7,156 @@ Assets in this folder:
 - `veriterm-sample-amendment-resolution.pdf`
 - `veriterm-sample-lease-abstract.pdf`
 - `veriterm-sample-cam-workpaper.pdf`
-- `previews/veriterm-sample-amendment-resolution-preview.png`
+- `previews/veriterm-sample-amendment-featured.png` — large Home image (page 2, readable)
 - `previews/veriterm-sample-lease-abstract-preview.png`
 - `previews/veriterm-sample-cam-workpaper-preview.png`
 
 ---
 
-## 1. Sample reports (do this first)
+## 1. Sample reports — click by click
 
-**Asset Manager:** upload the three PDFs and the three preview PNGs.
+**Goal on Home:** visitors can *read* the Amendment story on the page (chain, $40→$45 PSF, 25k→30k SF, +$350k). Abstract and CAM are smaller downloads of the same fictional file.
 
-**Home**, after the product screenshot, add a section `section-samples`:
+**Where:** Home, **after** the existing four amendment cards (`Original Lease` / `Amendment 1` / `Amendment 2` / `Current`), **before** Financial Intelligence. Do not put this inside `amendment-flow` and do not rename `amendment-card`.
 
-1. Box, max width 1160, padding 88px / 56px / 40px.
-2. Eyebrow `ONE LEASE. THREE PERSPECTIVES.` (12px, 600, uppercase, 0.18em, steel).
-3. H2 `See what Veriterm delivers`
-4. Body: `The same fictional 123 Main Street file, three ways: current terms, what changed, and the financial implications. Illustrative format — not a live export from the application.`
-5. Row of three cards (Flex, horizontal, 24px gap; wrap on tablet). Order:
+**Do not:** iframe a PDF, add a second Preview button, or make three equal-width cards.
 
-| Card | Preview image | Title | Sentence | Link |
-| --- | --- | --- | --- | --- |
-| 1 (featured) | amendment-resolution-preview | Amendment resolution | See which rent and area figures govern today after two amendments. | amendment PDF |
-| 2 | lease-abstract-preview | Lease abstract | Current terms, source references, calculated rent, and dates that need a diary. | abstract PDF |
-| 3 | cam-workpaper-preview | Financial & CAM workpaper | Landlord statement versus the lease, with a potential variance flagged for review. | CAM PDF |
+### A. Upload assets
 
-Each card: 1px `--rule` border, 8px radius, preview image on top (16:10 crop, no cover page), title, sentence, one `button-secondary` **Download sample**. Link the PDF asset, open in new tab. The PDF *is* the preview.
+1. Open the Designer on Home.
+2. **Assets** (left, image icon).
+3. Upload all three PDFs and these three PNGs:
+   - `veriterm-sample-amendment-featured.png`
+   - `veriterm-sample-lease-abstract-preview.png`
+   - `veriterm-sample-cam-workpaper-preview.png`
+4. After each PDF lands, click it in Assets → confirm the name. You will link to these files, not to a URL on GitHub.
 
-6. Caption under the row: `All three reports use fictional information. They are not a legal opinion, audit, or accounting advice.`
-7. Optional text link: `Request a personalized demo` → `/request-demo`.
+### B. New section (Navigator first)
 
-**Product:** under the four deliverable cards, paste the same three Download sample links (no second preview row).
+1. **Navigator.** Select the Financial Intelligence section (the band whose H2 is about usable financial information).
+2. **Add** (keyboard `A`) → **Div Block**. If the menu says **Box**, that is the same thing.
+3. In Navigator, **drag** the new Div to sit **immediately above** Financial Intelligence (below the four amendment cards).
+4. Select it. Selector: rename the class to `section-samples`. Do not type over `amendment-card`.
+5. Style `section-samples`:
+   - Background: white
+   - Padding: 88px top / 88px bottom / 0 left / 0 right (tablet 56 / 56, mobile 40 / 40)
+   - Border top: 1px `--rule` (optional hairline so it does not collide with the cards above)
 
-Do not iframe PDFs. Do not use three tall “Preview + Download” stacks. Do not put this band both above and below the amendment cards.
+6. Add a child Div. Class: `samples-inner`.
+   - Max width: 1160px
+   - Margin left/right: auto
+   - Padding left/right: 24px
+
+### C. Heading copy (inside `samples-inner`)
+
+Add these **as new elements**, each with its own class. Paste the text exactly.
+
+1. **Text Block** or **Paragraph**. Class: `eyebrow` (reuse the site eyebrow if it already exists).
+   - Text: `ONE LEASE. THREE PERSPECTIVES.`
+   - 12px, weight 600, uppercase, letter-spacing 0.18em, color `--steel`
+
+2. **Heading** H2. Class: reuse Home H2.
+   - Text: `See what Veriterm delivers`
+
+3. **Paragraph**. Class: reuse body.
+   - Text: `The same fictional 123 Main Street file as the cards above. This is the Amendment Resolution report — which figures govern today after two amendments. The abstract and CAM workpaper are the other two views of that file. Illustrative format only; not a live export from the application.`
+   - Max width: 640px
+   - Margin bottom: 32px
+
+### D. Two-column layout
+
+1. Inside `samples-inner`, add a Div. Class: `samples-layout`.
+2. Display: **Flex**
+   - Direction: **Horizontal** (row)
+   - Align: **Top** (flex-start)
+   - Align X / Justify: **Left** — then set **Gap** to 24px. Do not use Space between; the gap is 24px.
+   - Wrap: **No wrap** on desktop
+
+3. Inside `samples-layout`, add two Divs:
+   - First: class `sample-feature` (the large Amendment)
+   - Second: class `sample-side` (the two smaller downloads)
+
+4. `sample-feature`: Flex child → **Grow 2**, Shrink 1, Basis 0 (or width 62%).
+5. `sample-side`: Grow 1, Shrink 1, Basis 0 (or width 36%).
+   - Display: Flex, Direction **Vertical**, Gap 16px.
+
+**Tablet (991px and down):** `samples-layout` Direction **Vertical**. `sample-feature` and `sample-side` width 100%.
+
+**Mobile:** same stack. Featured image first.
+
+### E. Featured Amendment (left / top)
+
+Inside `sample-feature`, in this order:
+
+1. **Paragraph** (eyebrow-style, or reuse `eyebrow`): `FEATURED SAMPLE`
+2. **Heading** H3: `Amendment resolution`
+3. **Paragraph:** `Original lease → two amendments → current rent, area, and annual dollars. One item is flagged for a person.`
+4. **Link Block** (not a Button, not an Image sitting loose):
+   - Class: `sample-feature-link`
+   - Link settings: **Asset** → `veriterm-sample-amendment-resolution.pdf`
+   - Open in new tab: **on**
+   - Style: display block, no underline
+5. **Inside that Link Block**, add an **Image**.
+   - Choose `veriterm-sample-amendment-featured.png`
+   - Class: `sample-feature-img`
+   - Width: 100%
+   - Height: auto (do **not** use Cover / a fixed height that crops the table)
+   - Border: 1px `--rule`, radius 8px
+   - Alt: `Sample Amendment Resolution report for 123 Main Street, showing the document chain and current rent after two amendments`
+6. **Still inside `sample-feature`, below the Link Block**, add a **Link** (text) or reuse `button-secondary`.
+   - Text: `Download sample PDF`
+   - Same asset, new tab
+   - Margin top: 16px
+
+The image click and the button must open the **same PDF**.
+
+### F. Two smaller downloads (right / below)
+
+Inside `sample-side`, add two Divs. Class on each: `sample-mini`. Do **not** apply `amendment-card`.
+
+Style `sample-mini`:
+- Border: 1px `--rule`
+- Radius: 8px
+- Padding: 20px
+- Background: white
+
+**Card 1**
+
+- H3: `Lease abstract`
+- Body: `Current terms, source clause, calculated rent, and the renewal notice date.`
+- Link: `Download sample PDF` → `veriterm-sample-lease-abstract.pdf`, new tab
+- Optional: small image `veriterm-sample-lease-abstract-preview.png` above the H3, width 100%, height auto, radius 4px. Skip the image if the column feels cramped.
+
+**Card 2**
+
+- H3: `Financial & CAM workpaper`
+- Body: `Landlord billed share versus the lease. A $24,600 potential variance is flagged for review — not a confirmed overcharge.`
+- Link: `Download sample PDF` → `veriterm-sample-cam-workpaper.pdf`, new tab
+
+### G. Caption
+
+Below `samples-layout`, still in `samples-inner`:
+
+- Paragraph, 14px `--steel`:
+  `All three reports use fictional information for 123 Main Street. They show intended report format. They are not a live export, a legal opinion, an audit, or accounting advice.`
+- Optional text link after that: `Request a personalized demo` → `/request-demo` (create that page if it is still 404).
+
+### H. Product page
+
+On `/product`, under the four deliverable cards, add a paragraph plus three links (no images):
+
+`Sample reports (fictional 123 Main Street, format only):`
+
+1. Amendment resolution → amendment PDF, new tab
+2. Lease abstract → abstract PDF, new tab
+3. Financial & CAM workpaper → CAM PDF, new tab
+
+### I. Check before publish
+
+- Desktop: you can read `$45.00` and `+$350,000` on the large image without opening the PDF.
+- Each of the three links opens the matching PDF in a new tab.
+- Tablet/phone: featured image first, then the two mini cards, no horizontal scroll.
+- The four conceptual amendment cards on Home are unchanged.
 
 ---
 
@@ -130,8 +248,8 @@ Do not add SOC 2, ISO, “never used for training,” or “data never leaves ou
 
 ## Publish checklist
 
-1. Upload PDFs + preview PNGs.
-2. Build the Home samples band.
-3. Duplicate the three links on Product.
-4. Publish to `veriterm.webflow.io` and click each Download sample on desktop and phone.
-5. Then the remaining items 2–6 in this file.
+1. Upload PDFs + `previews/veriterm-sample-amendment-featured.png`.
+2. Build the Home samples band (section 1). Featured Amendment must be readable at desktop.
+3. Add the three links on Product.
+4. Publish to `veriterm.webflow.io`. Click each download on desktop and phone.
+5. Then remaining items 2–6 in this file.
